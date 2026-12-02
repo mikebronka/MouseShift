@@ -268,7 +268,7 @@ check(st.MouseShiftDB.lastReport:find("layers rebuilt", 1, true) ~= nil, "rebuil
 local _, presses = st.ns.GetLog()
 check(#presses == 12, "presses keep their own short list")
 
--- The settings window has a button for the report.
+-- The settings window has a link to the report.
 local okUi = pcall(st.ns.ToggleConfig)
 local statusTip
 for _, frame in ipairs(st.__frames or {}) do
@@ -279,11 +279,11 @@ for _, frame in ipairs(st.__frames or {}) do
         if okHover and text:find("^Status report") then statusTip = frame end
     end
 end
-check(okUi and statusTip ~= nil, "the settings window has a Status report button with a tooltip")
+check(okUi and statusTip ~= nil, "the settings window has a Status report link with a tooltip")
 st.MouseShiftStatus:Hide()
-local okClickStatus, clickStatusErr = pcall(statusTip._scripts.OnMouseUp, statusTip, "LeftButton")
+local okClickStatus, clickStatusErr = pcall(statusTip._scripts.OnClick, statusTip, "LeftButton")
 if not okClickStatus then print("  error: " .. tostring(clickStatusErr)) end
-check(okClickStatus and st.MouseShiftStatus:IsShown(), "the button opens the report")
+check(okClickStatus and st.MouseShiftStatus:IsShown(), "the link opens the report")
 
 print(("%d passed, %d failed"):format(passed, failures))
 if failures > 0 then
