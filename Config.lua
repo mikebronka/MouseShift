@@ -38,6 +38,10 @@ local L = {
     SHOW_MINIMAP = "Show minimap button",
     MINIMAP_TIP = "A button on the minimap that opens this window.",
     MINIMAP_TIP_COMMAND = "You can also type /mouseshift minimap.",
+    STATUS_LINK = "Status report",
+    STATUS_TIP = "A report of your settings, bindings and the last events, ready to copy.",
+    STATUS_TIP_WHEN = "Open it while something does not work, before /reload, and paste it into your message.",
+    STATUS_TIP_COMMAND = "You can also type /mouseshift status.",
 
     FIELD_TIP_SET = "Hold %s and press a key to use its %s keybind.",
     FIELD_TIP_EMPTY = "Click, then press the mouse button or key you want to use as %s.",
@@ -644,6 +648,39 @@ local function CreateConfigFrame()
     check.hit:SetPoint("RIGHT", checkLabel, "RIGHT", 4, 0)
     check.tooltip = MinimapTooltip
     frame.minimapCheck = check
+
+    -- A small text link to the status report, for reporting problems.
+    local statusLink = CreateFrame("Button", nil, frame)
+    statusLink:SetPoint("BOTTOMRIGHT", -20, 44)
+    statusLink:SetSize(120, 16)
+    statusLink:RegisterForClicks("LeftButtonUp")
+    local linkText = statusLink:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    linkText:SetPoint("RIGHT")
+    linkText:SetJustifyH("RIGHT")
+    linkText:SetText(L.STATUS_LINK)
+    statusLink:SetScript("OnClick", function()
+        PlayClick()
+        if ns.ShowStatus then
+            ns.ShowStatus()
+        end
+    end)
+    statusLink:SetScript("OnEnter", function(self)
+        linkText:SetTextColor(1, 0.82, 0)
+        if GameTooltip then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L.STATUS_LINK)
+            AddText(GameTooltip, L.STATUS_TIP, GOLD)
+            AddText(GameTooltip, L.STATUS_TIP_WHEN, WHITE)
+            AddText(GameTooltip, L.STATUS_TIP_COMMAND, GREY)
+            GameTooltip:Show()
+        end
+    end)
+    statusLink:SetScript("OnLeave", function()
+        linkText:SetTextColor(0.5, 0.5, 0.5)
+        if GameTooltip then
+            GameTooltip:Hide()
+        end
+    end)
 
     frame.status:SetPoint("TOPLEFT", 24, -ROWS_TOP - #ns.MODIFIERS * ROW_HEIGHT - OPTIONS_HEIGHT - 4)
     frame.status:SetPoint("RIGHT", -24, 0)

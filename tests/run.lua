@@ -193,6 +193,7 @@ print("-- Settings window (smoke test)")
 local ui = load_env(bindings, { SHIFT = "BUTTON5", CTRL = "BUTTON4" }, { "Core.lua", "Config.lua" })
 local tip = ui.GameTooltip
 local function hover(target)
+    tip.lines = {}
     target._scripts.OnEnter(target)
     return table.concat(tip.lines, "\n")
 end
@@ -238,6 +239,51 @@ check(ui.MouseShiftDB.movementKeys.Q and not ui.ns.IsKeyProtected("Q"), "clickin
 check(ui.Layer(SHIFT)["Q"] == "ACTIONBUTTON32", "after freeing Q, Shift-Q reaches Q")
 pcall(rowTips.QFrame._scripts.OnMouseUp, rowTips.QFrame, "RightButton")
 check(ui.MouseShiftDB.movementKeys.Q and ui.MouseShiftDB.movementKeys.Q.protected == false, "a right click on the row does nothing")
+
+print("-- /mouseshift status (0.4.1)")
+local st = load_env(bindings, { SHIFT = "BUTTON5", CTRL = "BUTTON4" }, { "Core.lua", "Config.lua", "Debug.lua" })
+st.MouseShiftDriver._attr["active-mask"] = SHIFT
+st.MouseShiftDriver._scripts.OnClick(st.MouseShiftDriver, "SHIFT", true)
+st.MouseShiftDriver._attr["active-mask"] = 0
+local okStatus, statusErr = pcall(st.ns.ShowStatus)
+check(okStatus, "status window opens" .. (okStatus and "" or (": " .. tostring(statusErr))))
+local report = st.MouseShiftDB.lastReport or ""
+check(report:find("MouseShift status report", 1, true) ~= nil, "the report is saved for the SavedVariables file")
+check(report:find("SHIFT: BUTTON5 (BUTTON5), held: no", 1, true) ~= nil and report:find("binding OK", 1, true) ~= nil, "the report checks the trigger binding")
+check(report:find("SHIFT pressed, layer SHIFT", 1, true) ~= nil, "trigger presses are in the event log")
+check(report:find("layers rebuilt: SHIFT", 1, true) ~= nil, "rebuilds are in the event log")
+check(report:find("skipped: A=ACTIONBUTTON31", 1, true) ~= nil, "skipped keys are in the report")
+check(st.MouseShiftStatus and st.MouseShiftStatus:IsShown(), "the status window is shown")
+st.overrides["BUTTON5"] = "CLICK BT4Button1:Keybind"
+st.ns.ShowStatus()
+check(st.MouseShiftDB.lastReport:find("PROBLEM, bound to: CLICK BT4Button1:Keybind", 1, true) ~= nil, "a button taken by another addon is reported")
+
+-- Many presses never push the other events out (0.4.1 review).
+for _ = 1, 30 do
+    st.MouseShiftDriver._scripts.OnClick(st.MouseShiftDriver, "SHIFT", true)
+    st.MouseShiftDriver._scripts.OnClick(st.MouseShiftDriver, "SHIFT", false)
+end
+st.ns.ShowStatus()
+check(st.MouseShiftDB.lastReport:find("layers rebuilt", 1, true) ~= nil, "rebuilds stay in the log after many presses")
+local _, presses = st.ns.GetLog()
+check(#presses == 12, "presses keep their own short list")
+
+-- The settings window has a link to the report.
+local okUi = pcall(st.ns.ToggleConfig)
+local statusTip
+for _, frame in ipairs(st.__frames or {}) do
+    if frame._scripts.OnEnter then
+        st.GameTooltip.lines = {}
+        local okHover = pcall(frame._scripts.OnEnter, frame)
+        local text = table.concat(st.GameTooltip.lines, "\n")
+        if okHover and text:find("^Status report") then statusTip = frame end
+    end
+end
+check(okUi and statusTip ~= nil, "the settings window has a Status report link with a tooltip")
+st.MouseShiftStatus:Hide()
+local okClickStatus, clickStatusErr = pcall(statusTip._scripts.OnClick, statusTip, "LeftButton")
+if not okClickStatus then print("  error: " .. tostring(clickStatusErr)) end
+check(okClickStatus and st.MouseShiftStatus:IsShown(), "the link opens the report")
 
 print(("%d passed, %d failed"):format(passed, failures))
 if failures > 0 then
