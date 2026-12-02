@@ -67,6 +67,10 @@ return function(bindings, triggers, files, movementKeys)
     newFrame = function(name, parent)
         local frame = { _attr = {}, _scripts = {}, _name = name, _parent = parent }
         return setmetatable(frame, { __index = function(_, method)
+            -- Fields of the mock itself start with "_" and default to nil.
+            if type(method) == "string" and method:sub(1, 1) == "_" then
+                return nil
+            end
             return methods[method] or function() end
         end })
     end

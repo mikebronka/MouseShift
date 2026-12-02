@@ -38,6 +38,10 @@ local L = {
     SHOW_MINIMAP = "Show minimap button",
     MINIMAP_TIP = "A button on the minimap that opens this window.",
     MINIMAP_TIP_COMMAND = "You can also type /mouseshift minimap.",
+    STATUS_BUTTON = "Status report...",
+    STATUS_TIP = "A report of your settings, bindings and the last events, ready to copy.",
+    STATUS_TIP_WHEN = "Open it while something does not work, before /reload, and paste it into your message.",
+    STATUS_TIP_COMMAND = "You can also type /mouseshift status.",
 
     FIELD_TIP_SET = "Hold %s and press a key to use its %s keybind.",
     FIELD_TIP_EMPTY = "Click, then press the mouse button or key you want to use as %s.",
@@ -644,6 +648,24 @@ local function CreateConfigFrame()
     check.hit:SetPoint("RIGHT", checkLabel, "RIGHT", 4, 0)
     check.tooltip = MinimapTooltip
     frame.minimapCheck = check
+
+    -- Opens the status report window, for reporting problems.
+    local statusButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    statusButton:SetPoint("TOPRIGHT", -24, optionsTop - 34)
+    statusButton:SetSize(140, 24)
+    statusButton:SetText(L.STATUS_BUTTON)
+    LeftClickOnly(statusButton, function()
+        PlayClick()
+        if ns.ShowStatus then
+            ns.ShowStatus()
+        end
+    end)
+    statusButton.tooltip = function(tooltip)
+        tooltip:SetText(L.STATUS_BUTTON)
+        AddText(tooltip, L.STATUS_TIP, GOLD)
+        AddText(tooltip, L.STATUS_TIP_WHEN, WHITE)
+        AddText(tooltip, L.STATUS_TIP_COMMAND, GREY)
+    end
 
     frame.status:SetPoint("TOPLEFT", 24, -ROWS_TOP - #ns.MODIFIERS * ROW_HEIGHT - OPTIONS_HEIGHT - 4)
     frame.status:SetPoint("RIGHT", -24, 0)

@@ -93,7 +93,7 @@ Point at a field, a button or a number for a tooltip. The number of bindings sho
 | --- | --- |
 | `/mouseshift` | Open or close the configuration window |
 | `/mouseshift list` | Show which keys each layer uses |
-| `/mouseshift status` | A report to copy when something does not work |
+| `/mouseshift status` | A report to copy when something does not work (also the **Status report...** button) |
 | `/mouseshift minimap` | Show or hide the minimap button |
 | `/mouseshift reset` | Clear all mouse buttons and keys |
 | `/mouseshift help` | Show the commands |

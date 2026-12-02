@@ -85,6 +85,6 @@ Type `/mouseshift reset`, or click **Clear** on every field. To remove the addon
 
 ## Still stuck?
 
-Type `/mouseshift status` while the problem is happening, before `/reload`. A window opens with a report: press Ctrl+C to copy it. Paste it into an [issue on GitHub](https://github.com/mikebronka/MouseShift/issues/new/choose), together with any Lua error, or into a message on [Discord](https://discord.gg/hmWdSxngaS).
+Type `/mouseshift status`, or click **Status report...** in the settings window, while the problem is happening, before `/reload`. A window opens with a report: press Ctrl+C to copy it. Paste it into an [issue on GitHub](https://github.com/mikebronka/MouseShift/issues/new/choose), together with any Lua error, or into a message on [Discord](https://discord.gg/hmWdSxngaS).
 
 The report shows your buttons and what they are bound to right now, the layers, the movement keys, your addons and the last events. If another addon has taken over one of your buttons, it says so. After `/reload` the last report is also in `WTF\Account\<your account>\SavedVariables\MouseShift.lua`.

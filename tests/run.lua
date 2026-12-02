@@ -193,6 +193,7 @@ print("-- Settings window (smoke test)")
 local ui = load_env(bindings, { SHIFT = "BUTTON5", CTRL = "BUTTON4" }, { "Core.lua", "Config.lua" })
 local tip = ui.GameTooltip
 local function hover(target)
+    tip.lines = {}
     target._scripts.OnEnter(target)
     return table.concat(tip.lines, "\n")
 end
@@ -266,6 +267,23 @@ st.ns.ShowStatus()
 check(st.MouseShiftDB.lastReport:find("layers rebuilt", 1, true) ~= nil, "rebuilds stay in the log after many presses")
 local _, presses = st.ns.GetLog()
 check(#presses == 12, "presses keep their own short list")
+
+-- The settings window has a button for the report.
+local okUi = pcall(st.ns.ToggleConfig)
+local statusTip
+for _, frame in ipairs(st.__frames or {}) do
+    if frame._scripts.OnEnter then
+        st.GameTooltip.lines = {}
+        local okHover = pcall(frame._scripts.OnEnter, frame)
+        local text = table.concat(st.GameTooltip.lines, "\n")
+        if okHover and text:find("^Status report") then statusTip = frame end
+    end
+end
+check(okUi and statusTip ~= nil, "the settings window has a Status report button with a tooltip")
+st.MouseShiftStatus:Hide()
+local okClickStatus, clickStatusErr = pcall(statusTip._scripts.OnMouseUp, statusTip, "LeftButton")
+if not okClickStatus then print("  error: " .. tostring(clickStatusErr)) end
+check(okClickStatus and st.MouseShiftStatus:IsShown(), "the button opens the report")
 
 print(("%d passed, %d failed"):format(passed, failures))
 if failures > 0 then
